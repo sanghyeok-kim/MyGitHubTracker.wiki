@@ -1,5 +1,5 @@
-
-- [관련 커밋](5bb4c4d31adb89a738116f00dc9415cbf8733aea)
+### 관련 커밋
+- [refactor: StarringButtonDidTap에 대한 사용자 응답성 개선](https://github.com/sanghyeok-kim/MyGitHubTracker/commit/5bb4c4d31adb89a738116f00dc9415cbf8733aea)
 
 ### 기존 방식
 1. 버튼 탭
