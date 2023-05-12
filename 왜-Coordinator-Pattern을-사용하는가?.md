@@ -110,7 +110,7 @@ Coordinator는 자식 Coordinator들을 가질 수 있으며, 이들에 대한 R
 
 - ViewController와 ViewModel은 순환 참조를 방지하기 위해 자신의 Coordinator에 대한 의존성을 갖지 않습니다.  
 (weak를 통한 약한 참조)
-- 부모 Coordinator가 자식 Coordinator를 프로퍼티에 직접 저장되지 않는 이상,  
+- 부모 Coordinator가 자식 Coordinator를 프로퍼티로 선언하여 소유하지 않는 이상,  
 자식 Coordinator는 자신을 생성하는 함수 블록이 종료되면 RC가 0이 되어 메모리에서 해제됩니다.
 - 따라서 자식 Coordinator Flow가 시작 될 때 해당 Coordinator에 대한 참조를 딕셔너리로 저장하다가,  
 Flow가 종료되는 삭제하는 방식을 사용합니다.
