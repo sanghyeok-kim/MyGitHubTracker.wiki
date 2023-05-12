@@ -99,7 +99,7 @@ register(service:_:) 메소드를 사용하여 의존성을 등록할 때,
 
 ## Property Wrapper 활용하기
 
-Property Wrapper를 사용하면, 속성의 getter, setter 동작을 커스텀할 수 있습니다.  
+Property Wrapper를 사용하면, 프로퍼티의 getter, setter 동작을 커스텀할 수 있습니다.  
 이를 활용하여 DI Container로 부터 의존성을 보다 편리하게 가져올 수 있습니다.  
 
 Inject라는 Property Wrapper를 만들어 Container에서 의존성을 가져올 수 있는 코드를 아래와 같이 작성했습니다.
@@ -116,7 +116,7 @@ struct Inject<T> {
 @Inject private var loginUseCase: LoginUseCase
 ```
 
-Inject는 제네릭 타입 T에 대한 의존성을 Container에서 해당 타입의 의존성을 찾아 가져옵니다.  
+Inject를 통해 프로퍼티에 접근(getter)할 때 제네릭 타입 T에 대한 의존성 객체를 Container에서 찾아 가져올 수 있습니다.
 
 하지만 이 코드 또한 문제가 있었습니다.  
 
