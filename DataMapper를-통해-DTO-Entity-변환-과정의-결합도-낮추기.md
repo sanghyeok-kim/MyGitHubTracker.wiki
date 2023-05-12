@@ -55,7 +55,8 @@ DataMapper는 DTO와 Entity 사이의 변환을 캡슐화하므로, 이 두 타�
 
 하지만 이렇게 프로토콜 만으로는 프로젝트에 적용할 수 없었습니다.  
 DataMapper를 채택한 타입의 연관 타입은 런타임에 결정되지만,  
-저의 경우 의존성 주입을 위한 DI Container를 사용하므로 컴파일 타임(의존성을 register하는 시점)에 이미 타입이 결정되어 있어야 하기 때문입니다.  
+저의 경우 의존성 주입을 위한 DI Container를 사용하므로  
+컴파일 타임(의존성을 register하는 시점)에 이미 타입이 결정되어 있어야 하기 때문입니다.  
 ```swift
 struct UserDataMapper: DataMapper {
     func transform(_ userDTO: UserDTO) -> UserEntity {
