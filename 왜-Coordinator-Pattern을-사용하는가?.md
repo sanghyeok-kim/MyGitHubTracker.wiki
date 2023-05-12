@@ -117,7 +117,7 @@ Coordinator는 자식 Coordinator들을 가질 수 있으며, 이들에 대한 R
 
 
 또한 자식 Coordinator도 마찬가지로 부모 Coordinator를 프로퍼티로 가지지 않습니다.  
-대신, Coordinator Flow 종료시 필요한 동작이 있다면 flowCompletionDelegate를 선언하고 이를 Parent가 채택해서 구현하도록 했습니다.  
+대신, Coordinator Flow 종료시 필요한 동작이 있다면 flowCompletionDelegate를 선언하고 이를 Parent가 채택해서 구현하도록 합니다.  
 
 ```swift
 protocol LoginCoordinator: Coordinator {
