@@ -29,7 +29,7 @@ func pushBViewController() {
 
 <br>
 
-- 따라서 아래와 같이 B 뷰컨트롤러를 만들기 위해 필요한 객체가 매우 많아질 수 있습니다.
+따라서 아래와 같이 B 뷰컨트롤러를 만들기 위해 필요한 객체가 매우 많아질 수 있습니다.
 
 ```swift
 //A VC가 갖는 B VC로의 화면 전환 메소드 
@@ -71,9 +71,9 @@ Domain Layer(B 뷰컨트롤러의 UseCase), Data Layer(B 뷰컨트롤러의 Repo
 
 ## 문제 해결
 
-- Coordinator Pattern을 적용하면 이러한 문제들을 해결할 수 있습니다.
+Coordinator Pattern을 적용하면 이러한 문제들을 해결할 수 있습니다.  
+프로젝트에 적용한 Coordinator는 아래와 같습니다.
 
-- 프로젝트에 적용한 Coordinator는 아래와 같습니다.
 ```swift
 protocol Coordinator: AnyObject {
     var childCoordinatorMap: [CoordinatorType: Coordinator] { get set }
@@ -103,9 +103,18 @@ enum CoordinatorType: Hashable {
 }
 ```
 
-- Coordinator는 자식 Coordinator들을 가질 수 있으며, 이들에 대한 Reference Counting을 add와 remove를 통해 관리합니다.
-- Parent Coordinator는 프로퍼티로 가지지 않습니다.
-- 대신, Coordinator 종료시 필요한 동작이 있다면 flowCompletionDelegate를 선언하여 이를 Parent가 채택해서 구현하도록 했습니다.
+Coordinator는 자식 Coordinator들을 가질 수 있으며, 이들에 대한 Reference Counting을 add와 remove를 통해 관리합니다.  
+왜 Coordinator에 대한 RC를 부모 Coordinator가 관리하는가에 대한 이유는 다음과 같습니다.  
+
+- ViewController와 ViewModel은 순환 참조를 방지하기 위해 자신의 Coordinator에 대한 의존성을 갖지 않습니다(weak를 통한 약한 참조).
+- 부모 Coordinator가 자식 Coordinator를 프로퍼티에 직접 저장되지 않는 이상,  
+자식 Coordinator는 자신을 생성하는 함수 블록이 종료되면 RC가 0이 되어 메모리에서 해제됩니다.
+- 따라서 자식 Coordinator Flow가 시작 될 때 해당 Coordinator에 대한 참조를 딕셔너리로 저장하다가,  
+Flow가 종료되는 삭제하는 방식을 사용합니다.
+
+
+또한 자식 Coordinator도 마찬가지로 부모 Coordinator를 프로퍼티로 가지지 않습니다.  
+대신, Coordinator Flow 종료시 필요한 동작이 있다면 flowCompletionDelegate를 선언하고 이를 Parent가 채택해서 구현하도록 했습니다.  
 
 ```swift
 protocol LoginCoordinator: Coordinator {
