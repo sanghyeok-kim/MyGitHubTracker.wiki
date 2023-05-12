@@ -32,7 +32,7 @@ func pushBViewController() {
 - 따라서 아래와 같이 B 뷰컨트롤러를 만들기 위해 필요한 객체가 매우 많아질 수 있습니다.
 
 ```swift
-//A ViewController의 메소드 (MVVM에서는 ViewModel의 메소드 -> 생성한 BViewModel을 ViewController가 바인딩한 객체에게 전달)
+//A VC가 갖는 B VC로의 화면 전환 메소드 
 func pushBViewController() {
 	let BViewModel = BViewModel(
             useCase: BUseCase(
