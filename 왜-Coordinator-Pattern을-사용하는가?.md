@@ -1,10 +1,10 @@
 ## 문제 상황
 
-뷰 컨트롤러(A)에서 다른 뷰 컨트롤러(B)를 생성하여 Navigation Controller로 Push해주는 상황이 존재합니다.
+일반적으로 뷰 컨트롤러(A)에서 다른 뷰 컨트롤러(B)를 생성하여 화면 전환(예를 들어 Navigation Controller로 Push)하는 상황이 자주 발생합니다.
 
 ![https://i.imgur.com/5SWXaEy.png](https://i.imgur.com/5SWXaEy.png)
 
-그러기 위해선 A 뷰컨트롤러에서 B 뷰컨트롤러를 생성해야하죠.
+그러기 위해선 A 뷰컨트롤러에서 B 뷰컨트롤러를 생성해야합니다.
 
 ```swift
 //A ViewController의 메소드
