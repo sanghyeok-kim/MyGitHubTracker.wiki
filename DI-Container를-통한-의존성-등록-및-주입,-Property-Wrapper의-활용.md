@@ -67,7 +67,8 @@ extension Container {
 
 <br>
 
-따라서 의존성 객체가 실제로 호출될 때 lazy하게 생성될 수 있도록 변경할 필요를 느꼈고, DI Container의 메소드들을 다음과 같이 수정했습니다.
+따라서 의존성 객체가 실제로 호출될 때 lazy하게 생성될 수 있도록 변경할 필요를 느꼈고,  
+DI Container의 메소드들을 다음과 같이 수정했습니다.
 ```swift
 func register<T>(service: T.Type, _ factory: @escaping () -> T) {
         let key = String(describing: T.self)
