@@ -7,7 +7,7 @@ ViewModel이 Input 이벤트를 처리하기 위해 UseCase의 메소드를 호�
 
 <br>
 
-#### 문제 1. 에러 발생시 스트림이 종료됨
+### 문제 1. 에러 발생시 스트림이 종료됨
 
 ```swift
 input.tableViewDidRefresh
@@ -28,7 +28,7 @@ input.tableViewDidRefresh
 
 <br>
 
-#### 문제 2. UseCase의 반환 타입이 Completable일 경우, onCompleted가 실행되지 않음
+### 문제 2. UseCase의 반환 타입이 Completable일 경우, onCompleted가 실행되지 않음
 
 ```swift
 // UseCase
