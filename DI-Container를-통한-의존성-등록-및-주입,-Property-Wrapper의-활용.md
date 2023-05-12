@@ -91,6 +91,7 @@ Container.shared.register(service: LoginUseCase.self) { DefaultLoginUseCase() }
 register(service:_:) 메소드를 사용하여 의존성을 등록할 때,  
 객체를 직접 초기화 해서 넘겨주는 것이 아니라  
 '객체를 초기화 할 수 있는 클로저'를 넘기도록 변경했습니다.  
+
 이후 resolve() 메소드를 호출하여 등록되어있는 의존성을 초기화 할 수 있는 클로저를 실행시킵니다.  
 이렇게 클로저를 사용하면 의존성 객체를 지연 생성할 수 있게되어 실제로 resolve()가 호출되기 전 까지는 의존성 객체가 생성되지 않습니다.
 
@@ -118,6 +119,7 @@ struct Inject<T> {
 Inject는 제네릭 타입 T에 대한 의존성을 Container에서 해당 타입의 의존성을 찾아 가져옵니다.  
 
 하지만 이 코드 또한 문제가 있었습니다.  
+
 wrappedValue에 접근할 때 마다 resolve 메소드를 실행시켜 새로운 객체를 초기화하기 때문에,  
 매번 다른 객체를 사용하게 됩니다.  
 실제로 이러한 점 때문에 UseCase 객체가 매번 달라져 이전에 갖고있던 상태가 보존되지 않는 문제를 겪었습니다.  
