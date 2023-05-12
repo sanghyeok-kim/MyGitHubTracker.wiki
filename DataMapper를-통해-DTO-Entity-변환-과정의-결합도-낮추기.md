@@ -1,4 +1,3 @@
-# DataMapper를 통해 DTO-Entity 변환 과정의 결합도 낮추기
 
 ### 배경 - 클린 아키텍처에서 UseCase(Domain) 계층과 Service(Data) 계층
 UseCase 계층과 Service 계층은 서로 다른 책임을 갖습니다.  
