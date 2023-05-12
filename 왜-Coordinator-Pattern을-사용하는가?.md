@@ -1,0 +1,116 @@
+## 문제 상황
+
+뷰 컨트롤러(A)에서 다른 뷰 컨트롤러(B)를 생성하여 Navigation Controller로 Push해주는 상황이 존재합니다.
+
+![https://i.imgur.com/5SWXaEy.png](https://i.imgur.com/5SWXaEy.png)
+
+그러기 위해선 A 뷰컨트롤러에서 B 뷰컨트롤러를 생성해야하죠.
+
+```swift
+//A ViewController의 메소드
+func pushBViewController() {
+	let BViewController = BViewController() //A VC가 B VC를 생성
+	navigationController.pushViewController(petNameChangeViewController, animated true)
+}
+```
+
+이 경우 뷰 컨트롤러간 강한 결합이 발생하며, 아래와 같은 여러가지 고민 사항들이 생겨납니다.
+
+<br>
+
+### 1. B 뷰컨트롤러에 주입해줘야할 의존성이 매우 많다면?
+
+- MVVM 구조에서 기본적으로 ViewController는 ViewModel을 필요로합니다.
+- 우리 프로젝트는 클린 아키텍처를 따르기 위해 ViewModel의 비즈니스 로직을 UseCase로 분리하였고,
+- UseCase는 경우에 따라 Repository가 필요하며,
+- Repository 또한 Service가 필요합니다.
+
+*(반드시 클린 아키텍처가 이러한 Layering을 갖는다는 것은 아닙니다.)*
+
+<br>
+
+- 따라서 아래와 같이 B 뷰컨트롤러를 만들기 위해 필요한 객체가 매우 많아질 수 있습니다.
+
+```swift
+//A ViewController의 메소드 (MVVM에서는 ViewModel의 메소드 -> 생성한 BViewModel을 ViewController가 바인딩한 객체에게 전달)
+func pushBViewController() {
+	let BViewModel = BViewModel(
+            useCase: BUseCase(
+                repository: BRepository(
+                    service: BService()
+                )
+            )
+        )
+	let BViewController = BViewController(viewModel: BViewModel)
+	navigationController.pushViewController(petNameChangeViewController, animated:true)
+}
+```
+이렇게 될 경우,  
+Present Layer(A 뷰컨트롤러)가  
+Domain Layer(B 뷰컨트롤러의 UseCase), Data Layer(B 뷰컨트롤러의 Repository, Service)에  
+의존성 역전 없이 직접적으로 의존하게 되는 문제가 발생하며,  
+이는 클린 아키텍처의 원칙에 위배됩니다.
+
+<br>
+
+### 2. B 뷰컨트롤러로 Push해줘야하는 뷰컨트롤러가 여러개라면?
+  - A 뷰컨트롤러 뿐 아니라 C, D 뷰컨트롤러도 B 뷰컨트롤러를 Push해줘야한다면
+  - 위 1번에서 작성한 ‘수많은 의존성을 필요로하는 B 뷰컨트롤러를 생성하는 코드’가 이곳 저곳에서 매우 많이 작성되어야합니다.
+    <img width="1440" alt="asdasd" src="https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/ee70636e-7c1b-47d7-944c-f013464670ef">
+    
+<br>
+
+### 3. 이런 상황에서 만약 B 뷰컨트롤러에 필요한 의존성이 변경되었다면?
+  - B 뷰컨트롤러를 생성하는 코드가 작성된 A, C, D 뷰컨트롤러의 메소드를 모두 변경해줘야합니다.
+  - 이는 단순 코드 중복을 넘어 유지보수 측면에서도 매우 비효율적입니다.
+  ![asdasd2](https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/017f6f3c-0158-423e-9367-a20e7f894126)
+
+
+<br>
+<br>
+
+## 문제 해결
+
+- Coordinator Pattern을 적용하면 이러한 문제들을 해결할 수 있습니다.
+
+- 프로젝트에 적용한 Coordinator는 아래와 같습니다.
+```swift
+protocol Coordinator: AnyObject {
+    var childCoordinatorMap: [CoordinatorType: Coordinator] { get set }
+    var navigationController: UINavigationController { get set }
+    var `type`: CoordinatorType { get }
+    
+    func start()
+}
+
+extension Coordinator {
+    func add(childCoordinator: Coordinator) {
+        childCoordinatorMap[childCoordinator.type] = childCoordinator
+    }
+    
+    func remove(childCoordinator type: CoordinatorType) {
+        childCoordinatorMap.removeValue(forKey: type)
+    }
+}
+```
+```swift
+enum CoordinatorType: Hashable {
+    case app
+    case login
+    case home
+    case repositoryList
+    case account
+}
+```
+
+- Coordinator는 자식 Coordinator들을 가질 수 있으며, 이들에 대한 Reference Counting을 add와 remove를 통해 관리합니다.
+- Parent Coordinator는 프로퍼티로 가지지 않습니다.
+- 대신, Coordinator 종료시 필요한 동작이 있다면 flowCompletionDelegate를 선언하여 이를 Parent가 채택해서 구현하도록 했습니다.
+
+```swift
+protocol LoginCoordinator: Coordinator {
+    func coordinate(by action: LoginCoordinateAction)
+    var flowCompletionDelegate: LoginCoordinatorCompletionDelegate? { get }
+}
+```
+
