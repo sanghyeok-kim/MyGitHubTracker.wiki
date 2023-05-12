@@ -9,8 +9,8 @@
 ```swift
 //A ViewController의 메소드
 func pushBViewController() {
-	let BViewController = BViewController() //A VC가 B VC를 생성
-	navigationController.pushViewController(petNameChangeViewController, animated true)
+    let BViewController = BViewController() //A VC가 B VC를 생성
+    navigationController.pushViewController(petNameChangeViewController, animated true)
 }
 ```
 
@@ -34,15 +34,15 @@ func pushBViewController() {
 ```swift
 //A VC가 갖는 B VC로의 화면 전환 메소드 
 func pushBViewController() {
-	let BViewModel = BViewModel(
-            useCase: BUseCase(
-                repository: BRepository(
-                    service: BService()
-                )
+    let BViewModel = BViewModel(
+        useCase: BUseCase(
+            repository: BRepository(
+                service: BService()
             )
         )
-	let BViewController = BViewController(viewModel: BViewModel)
-	navigationController.pushViewController(petNameChangeViewController, animated:true)
+    )
+    let BViewController = BViewController(viewModel: BViewModel)
+    navigationController.pushViewController(petNameChangeViewController, animated:true)
 }
 ```
 이렇게 될 경우,  
