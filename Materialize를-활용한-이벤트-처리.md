@@ -164,6 +164,11 @@ avatarImageData
 이처럼 materialize를 활용하면 스트림이 끊기지 않도록 유지하며 성공, 에러, 완료에 대한 처리를 각각 할 수 있다는 이점이 있습니다.  
 특히 스트림이 에러로 인해 종료되는 문제를 방지하면서 동시에 에러를 적절히 처리할 수 있다는 점이 매력적으로 느껴졌습니다.  
 
+
+https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/dc9e2fc8-0de6-4f10-9a0f-d0d44d348bf5
+
+*(에러가 발생해도 dispose 되지 않고 계속 스트림이 유지되는 모습)*
+
 <br>
 
 ---
