@@ -25,7 +25,7 @@ func pushBViewController() {
 - UseCase는 경우에 따라 Repository가 필요하며,
 - Repository 또한 Service가 필요합니다.
 
-*(클린 아키텍처라면 반드시 이러한 Layering 구조를 갖는다는 것은 아닙니다.)*
+*(클린 아키텍처가 반드시 이러한 Layering 구조를 갖는다는 것은 아닙니다.)*
 
 <br>
 
