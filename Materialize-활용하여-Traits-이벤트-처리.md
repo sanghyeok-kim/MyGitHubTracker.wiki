@@ -1,0 +1,107 @@
+### 배경
+
+ViewModel이 Input 이벤트를 처리하기 위해 UseCase의 메소드를 호출해야할 때가 있습니다.  
+
+이 때, UseCase의 메소드가 Traits를 포함한 Observable 타입이라면 flatMap을 사용하여 관찰할 수 있는데,  
+이 과정에서 여러가지 문제가 발생합니다.  
+
+<br>
+
+#### 문제 1. 에러 발생시 스트림이 종료됨
+
+```swift
+input.tableViewDidRefresh
+    .withLatestFrom(state.paginationState) { $1.fetchParameters }
+    .withUnretained(self)
+    .flatMap { `self`, fetchParameters in
+        let (perPage, page) = fetchParameters
+        return self.repositoryListUseCase.fetchUserRepositories(perPage: perPage, page: page)
+    }
+    //... flatMap으로 변환된 Observable에 대한 처리 ...
+```
+여기서 만약 UseCase의 fetchUserRepositories 메소드가 에러를 방출한다면 어떻게 될까요?  
+
+해당 스트림은 종료(dispose)되어 더 이상 사용할 수 없게 됩니다.  
+즉, 다음 번에 사용자가 다시 refresh 요청을 해도 아무런 일이 일어나지 않는다는 것입니다.  
+
+이러한 점은 사용자 입력과 같이 앱이 실행되는 동안 종료되지 않고 계속 활성화되어야 하는 스트림에게는 큰 문제가 됩니다.
+
+<br>
+
+#### 문제 2. UseCase의 반환 타입이 Completable일 경우, onCompleted가 실행되지 않음
+
+```swift
+// UseCase
+func someCompletable() -> Completable {
+    return Completable.create { observer in
+        observer(.completed)
+        return Disposables.create()
+    }
+}
+```
+```swift
+// ViewModel
+let buttonDidTap = PublishRelay<Void>()
+
+buttonDidTap
+    .flatMap { 
+        self.myUseCase.someCompletable() // 순환 참조 문제는 잠시 무시하겠습니다.
+    }
+    .subscribe(onCompleted: {
+        print("완료!")
+    })
+    .disposed(by: disposeBag)
+```
+
+사용자가 버튼을 눌러 buttonDidTap에 이벤트가 발생하면 어떻게 될까요?  
+someCompletable는 항상 completed 이벤트를 방출하니까, 버튼을 누를 때 마다 "완료!"가 출력될 것으로 예상할 수 있습니다.  
+
+정말 그럴까요?  
+실제로 버튼을 눌러보면, 아무런 일도 일어나지 않습니다.
+
+위 코드에서 subscribe의 onCompletable 블록이 실행되기 위해서는 아래 조건들이 모두 만족되어야 합니다.  
+
+1. flatMap으로 관찰중인 sub-observable이 모두 complete 될 것
+2. 관찰중인 source observable이 complete 될 것
+
+1번 조건은 충족되었으나, 2번 조건이 만족되지 않았기에 onCompleted 블록이 실행되지 않습니다.  
+그렇다고 1번 조건을 충족시키자니, source observable인 buttonDidTap은 Relay 타입입니다.  
+즉, 절대 스스로 종료되지 않는 스트림입니다.  
+
+그렇기에 위 코드는 근본적으로 onCompleted가 실행될 수 없는 것입니다.
+
+<br>
+<br>
+
+그럼 어떻게 해야 Completable을 반환하는 UseCase를 사용할 수 있을까요?
+
+먼저 andThen 연산자를 사용하여 onNext 블록으로 이벤트를 처리하는 방법을 시도할 수 있습니다.
+
+```swift
+buttonDidTap
+    .flatMap { 
+        self.myUseCase.someCompletable().andThen(Observable.just(())) // andThen을 사용하여 빈 이벤트를 onNext로 방출
+    }
+    .subscribe(onNext: { // subscribe(onCompleted:)를 -> subscribe(onNext:)로 변경
+        print("완료!")
+    })
+    .disposed(by: disposeBag)
+```
+이렇게 하면 someCompletable에서 completed 이벤트가 방출될 경우, andThen을 통해 next(())로 변환되고  
+이를 subscribe(onNext:) 블록으로 처리할 수 있게 됩니다.
+
+<br>
+
+하지만 이 방식은 여전이 1번 문제-에러 발생시 스트림이 종료됨-를 해결하지 못합니다.  
+someCompletable에서 error 이벤트가 전달될 경우 마찬가지로 스트림이 종료되기 때문입니다.
+
+<br>
+
+### materialize를 활용하자
+
+이를 해결하기 위해 저는 materialize를 함께 활용했습니다.
+
+materialize 연산자는 Observable의 이벤트를 Event 열거형으로 감싸서 방출합니다.  
+따라서 error가 전달되어도 에러 이벤트를 일반적인 이벤트로 처리할 수 있어 스트림이 종료되지 않습니다.  
+
+
