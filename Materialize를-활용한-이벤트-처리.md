@@ -73,8 +73,9 @@ someCompletable는 항상 completed 이벤트를 방출하니까, 버튼을 누�
 <br>
 <br>
 
-그럼 어떻게 해야 Completable을 반환하는 UseCase를 사용할 수 있을까요?
+### andThen의 활용과 한계점
 
+그럼 어떻게 해야 Completable을 반환하는 UseCase를 사용할 수 있을까요?  
 먼저 andThen 연산자를 사용하여 onNext 블록으로 이벤트를 처리하는 방법을 시도할 수 있습니다.
 
 ```swift
@@ -97,7 +98,7 @@ someCompletable에서 error 이벤트가 전달될 경우 마찬가지로 스트
 
 <br>
 
-### materialize를 활용하자
+### materialize를 활용하자!
 
 이를 해결하기 위해 저는 materialize를 함께 활용했습니다.
 
