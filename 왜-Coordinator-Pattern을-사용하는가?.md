@@ -1,6 +1,6 @@
 ## 문제 상황
 
-일반적으로 뷰 컨트롤러(A)에서 다른 뷰 컨트롤러(B)를 생성하여 화면 전환(예를 들어 Navigation Controller로 Push)하는 상황이 자주 발생합니다.
+일반적으로 뷰 컨트롤러(A)에서 다른 뷰 컨트롤러(B)를 생성하여 화면을 전환하는 상황이 자주 발생합니다.
 
 ![https://i.imgur.com/5SWXaEy.png](https://i.imgur.com/5SWXaEy.png)
 
