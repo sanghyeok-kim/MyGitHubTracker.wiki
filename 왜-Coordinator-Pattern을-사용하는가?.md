@@ -21,7 +21,7 @@ func pushBViewController() {
 ### 1. B 뷰컨트롤러에 주입해줘야할 의존성이 매우 많다면?
 
 - MVVM 구조에서 기본적으로 ViewController는 ViewModel을 필요로합니다.
-- 우리 프로젝트는 클린 아키텍처를 따르기 위해 ViewModel의 비즈니스 로직을 UseCase로 분리하였고,
+- 이 프로젝트는 클린 아키텍처를 따르기 위해 ViewModel의 비즈니스 로직을 UseCase로 분리하였고,
 - UseCase는 경우에 따라 Repository가 필요하며,
 - Repository 또한 Service가 필요합니다.
 
@@ -29,7 +29,8 @@ func pushBViewController() {
 
 <br>
 
-따라서 아래와 같이 B 뷰컨트롤러를 만들기 위해 필요한 객체가 매우 많아질 수 있습니다.
+따라서 아래와 같이 B 뷰컨트롤러를 만들기 위해 필요한 객체가 매우 많아질 수 있습니다.  
+*(아래는 예시를 위한 코드입니다. 해당 프로젝트는 아래 코드처럼 생성자로 주입되는 객체가 많아지는 것을 방지하기 위해 DI Container를 통한 의존성 주입을 사용합니다.)*
 
 ```swift
 //A VC가 갖는 B VC로의 화면 전환 메소드 
