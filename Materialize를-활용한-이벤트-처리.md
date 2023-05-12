@@ -104,4 +104,60 @@ someCompletable에서 error 이벤트가 전달될 경우 마찬가지로 스트
 materialize 연산자는 Observable의 이벤트를 Event 열거형으로 감싸서 방출합니다.  
 따라서 error가 전달되어도 에러 이벤트를 일반적인 이벤트로 처리할 수 있어 스트림이 종료되지 않습니다.  
 
+또한 materialize을 사용하면 이벤트의 세부적인 결과를 아래와 같이 편리하게 나눌 수 있다는 장점이 있습니다.
+1. 성공한 경우(next, completed)
+2. 실패한 경우(error)
+3. 성공 또는 실패한 경우(next, completed, error)
+
+<br>
+
+materialize를 보다 편리하게 사용하기 위해 아래와 같은 커스텀 연산자를 만들었습니다.
+```swift
+extension ObservableType {
+    func flatMapMaterialized<T>(_ selector: @escaping (Element) -> Observable<T>) -> Observable<Event<T>> {
+        return self.flatMap {
+            selector($0).materialize()
+        }
+    }
+}
+```
+```swift
+extension ObservableType {
+    func flatMapCompletableMaterialized(_ selector: @escaping (Element) -> Completable) -> Observable<Event<Void>> {
+        return self.flatMap {
+            selector($0).andThen(Observable.just(())).materialize()
+        }
+    }
+}
+```
+
+<br>
+
+이 연산자를 사용하여 다음과 같이 View Input - UseCase - View Output 스트림을 처리하는 예시 코드는 다음과 같습니다.
+```swift
+let avatarImageData = input.fetchUserImageButtonDidTap
+            .map { $0.avatarImageURL }
+            .withUnretained(self)
+            .flatMapMaterialized { `self`, url in
+                self.urlDataUseCase.fetch(from: url)
+            }
+            .share()
+        
+avatarImageData
+    .compactMap { $0.element } // 성공한 경우
+    .bind(to: output.avatarImageData)
+    .disposed(by: disposeBag)
+
+avatarImageData
+    .compactMap { $0.error } // 실패한 경우
+    .toastMeessageMap(to: .failToFetchImageData)
+    .bind(to: output.showToastMessage)
+    .disposed(by: disposeBag)
+
+avatarImageData
+    .filter { $0.isCompleted } // 성공 또는 실패한 경우
+    .map { _ in false }
+    .bind(to: output.isLoadingIndicatorVisible)
+    .disposed(by: disposeBag)
+```
 
