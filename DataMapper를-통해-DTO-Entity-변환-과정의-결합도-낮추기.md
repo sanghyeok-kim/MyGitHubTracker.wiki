@@ -121,7 +121,7 @@ final class DefaultAccountRepository: AccountRepository {
 
 *각주*  
 
-그렇다고 toDomain과 같은 메소드를 사용해 DTO에서 직접 Entity를 변환하는 것을 잘못된 방식이라고 할 수 있을까요?  
+그렇다고 toDomain과 같은 메소드를 사용해 DTO에서 직접 Entity를 변환하는 것이 잘못된 방식이라고 할 수 있을까요?  
 아닙니다. 해당 방식도 '의존성 방향이 저수준에서 고수준으로 향할 것'이라는 클린 아키텍처의 대원칙에 어긋나지 않습니다.  
 
 오히려 제가 사용한 방식의 경우 DataMapper 타입을 별도로 만드는 과정에서 구현의 복잡도를 증가시키게 된다는 단점이 있습니다.  
