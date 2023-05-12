@@ -107,7 +107,7 @@ AnyDataMapper는 DataMapper 프로토콜을 구현하는 어떠한 타입도 받
 
 <br> 
 
-이제 Repository는 아래와 같이 DTO와 Entity을 지정하기만 하면 AnyDataMapper에 대한 구체타입을 주입 받을 수 있게 됩니다.  
+이제 Repository는 아래와 같이 DTO와 Entity 타입을 지정함으로써 AnyDataMapper를 통해 구체타입의 메소드를 실행할 수 있게 됩니다.  
 
 ```swift
 final class DefaultAccountRepository: AccountRepository {
@@ -122,7 +122,7 @@ final class DefaultAccountRepository: AccountRepository {
 *각주*  
 
 그렇다고 toDomain과 같은 메소드를 사용해 DTO에서 직접 Entity를 변환하는 것이 잘못된 방식이라고 할 수 있을까요?  
-아닙니다. 해당 방식도 '의존성 방향이 저수준에서 고수준으로 향할 것'이라는 클린 아키텍처의 대원칙에 어긋나지 않습니다.  
+해당 방식도 '의존성 방향이 저수준에서 고수준으로 향할 것'이라는 클린 아키텍처의 대원칙에 어긋나지 않습니다.  
 
 오히려 제가 사용한 방식의 경우 DataMapper 타입을 별도로 만드는 과정에서 구현의 복잡도를 증가시키게 된다는 단점이 있습니다.  
 저는 이를 계층간 느슨한 결합을 유지하기 위한 방법 중 하나로 사용한 것 뿐입니다.  
