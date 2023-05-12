@@ -1,6 +1,8 @@
 ### 관련 커밋
 - [refactor: StarringButtonDidTap에 대한 사용자 응답성 개선](https://github.com/sanghyeok-kim/MyGitHubTracker/commit/5bb4c4d31adb89a738116f00dc9415cbf8733aea)
 
+<br>
+
 ### 기존 방식
 1. 버튼 탭
 2. Repository 정보 요청(Repository Owner Name, Repository Name)
@@ -17,6 +19,7 @@ https://user-images.githubusercontent.com/57667738/231916294-cf68f8b2-759f-4cb8-
 -> 서버 응답을 받고 나서 화면을 갱신하므로, 사용자 응답성 저하되는 문제가 있습니다.
 
 <br>
+<br>
 
 ### 개선된 방식
 
@@ -26,8 +29,13 @@ https://user-images.githubusercontent.com/57667738/231916294-cf68f8b2-759f-4cb8-
 
 https://user-images.githubusercontent.com/57667738/231916921-c8dbbc0c-32ee-4ec6-a627-16c7710611aa.mp4
 
+-> 일단 사용자에게는 즉각적인 피드백으로 화면을 갱신해주므로 사용자 응답성을 개선할 수 있습니다.
+
+<br>
+
 https://user-images.githubusercontent.com/57667738/231917158-3afa78a2-6e71-48b8-af46-93bcd4dfdddd.mp4
 
--> 일단 사용자에게는 즉각적인 피드백으로 화면을 갱신해주고, 이후 서버로부터 도착한 값과 다를 경우에만 화면을 다시 갱신함으로써 사용자 응답성을 개선할 수 있습니다.
+-> 만약 서버로부터 도착한 값이 사용자에게 즉각적으로 보여준 값과 다를 경우에만 화면을 다시 갱신합니다.
+
 
 
