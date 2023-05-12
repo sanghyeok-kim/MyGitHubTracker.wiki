@@ -48,10 +48,9 @@ func pushBViewController() {
     navigationController.pushViewController(petNameChangeViewController, animated:true)
 }
 ```
-이렇게 될 경우,  
-Present Layer(A 뷰컨트롤러)가  
+이렇게 될 경우, Present Layer(A 뷰컨트롤러)가  
 Domain Layer(B 뷰컨트롤러의 UseCase), Data Layer(B 뷰컨트롤러의 Repository, Service)에  
-의존성 역전 없이 직접적으로 의존하게 되는 문제가 발생하며,  
+의존성 역전 없이 직접적으로 의존하게 되는 문제가 발생하며  
 이는 클린 아키텍처의 원칙-계층간 의존성 역전을 통한 느슨한 결합 유지-에 위배됩니다.
 
 <br>
