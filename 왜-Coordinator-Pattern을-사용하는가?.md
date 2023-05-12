@@ -108,7 +108,7 @@ enum CoordinatorType: Hashable {
 Coordinator는 자식 Coordinator들을 가질 수 있으며, 이들에 대한 Reference Counting을 add와 remove를 통해 관리합니다.  
 왜 Coordinator에 대한 RC를 부모 Coordinator가 관리하는가에 대한 이유는 다음과 같습니다.  
 
-- ViewController와 ViewModel은 순환 참조를 방지하기 위해 자신의 Coordinator에 대한 의존성을 갖지 않습니다.
+- ViewController와 ViewModel은 순환 참조를 방지하기 위해 자신의 Coordinator에 대한 의존성을 갖지 않습니다.  
 (weak를 통한 약한 참조)
 - 부모 Coordinator가 자식 Coordinator를 프로퍼티에 직접 저장되지 않는 이상,  
 자식 Coordinator는 자신을 생성하는 함수 블록이 종료되면 RC가 0이 되어 메모리에서 해제됩니다.
