@@ -47,16 +47,18 @@ protocol DataMapper {
     func transform(_ input: Input) -> Output
 }
 ```
-DataMapper는 DTO와 Entity 사이의 변환을 캡슐화하므로, 이 두 타입 사이의 결합도를 낮추는 데 도움이 됩니다.
+DataMapper는 DTO와 Entity 사이의 변환을 캡슐화하므로, 이 두 타입 사이의 결합도를 느슨하게 만들어줄 수 있습니다.
 
 <br>
 
 ### 문제 - 프로토콜에 연관 타입이 포함되어 컴파일 타임에 타입 추론 불가
 
-하지만 이렇게 프로토콜 만으로는 프로젝트에 적용할 수 없었습니다.  
+하지만 이렇게 프로토콜만으로는 프로젝트에 적용할 수 없었습니다.  
+ 
 DataMapper를 채택한 타입의 연관 타입은 런타임에 결정되지만,  
 저의 경우 의존성 주입을 위한 DI Container를 사용하므로  
-컴파일 타임(의존성을 register하는 시점)에 이미 타입이 결정되어 있어야 하기 때문입니다.  
+컴파일 타임(의존성을 register하는 시점)에 이미 타입이 결정되어 있어야 하기 때문입니다. 
+ 
 ```swift
 struct UserDataMapper: DataMapper {
     func transform(_ userDTO: UserDTO) -> UserEntity {
@@ -73,7 +75,7 @@ Container.shared.register(service: DataMapper.self) { UserDataMapper() }
 ```
 
 이처럼 연관 타입이 있는 프로토콜은 컴파일 타임에 구체적으로 어떤 타입인지 결정되지 않기 때문에  
-컴파일 타임에 할당을 위한 메모리 크기 등을 정할 수 없고,
+컴파일 타임에 할당을 위한 메모리 크기 등을 정할 수 없고,  
 따라서 변수, 컬렉션, 함수의 인자 및 반환 타입으로 사용할 수 없습니다.  
 
 즉, 연관 타입은 프로토콜을 구현하는 타입이 정해지면 결정되는 타입이므로  
@@ -83,9 +85,10 @@ Container.shared.register(service: DataMapper.self) { UserDataMapper() }
 
 ### 해결 - Type Eraser Pattern 사용
 
-이 문제를 해결하기 위해, 타입 소거(Type Erasure) 패턴을 사용한 Wrapper 타입을 만들었습니다.
-이 Wrapper 구조체는 인터페이스의 역할을 수행함과 동시에 컴파일 타임에 타입을 추론할 수 있는 역할을 해 줍니다.
-즉, 연관타입이 있는 DataMapper 프로토콜을 Generic을 통해 생성자로 받아 구현체의 타입이 컴파일 타임에 지정되도록 만들 수 있습니다.
+이 문제를 해결하기 위해, 타입 소거(Type Erasure) 패턴을 사용한 Wrapper 타입을 만들었습니다.  
+이 Wrapper 구조체는 인터페이스의 역할을 수행함과 동시에 컴파일 타임에 타입을 추론할 수 있는 역할을 해 줍니다.  
+즉, 연관타입이 있는 DataMapper 프로토콜을 Generic을 통해 생성자로 받아 구현체의 타입이 컴파일 타임에 지정되도록 만들 수 있습니다.  
+
 ```swift
 struct AnyDataMapper<DTO, Entity>: DataMapper {
     private let _transform: (_: DTO) -> Entity
@@ -99,12 +102,14 @@ struct AnyDataMapper<DTO, Entity>: DataMapper {
     }
 }
 ```
-AnyDataMapper는 DataMapper 프로토콜을 구현하는 어떠한 타입도 받아들이면서 동시에 해당 타입의 transform 메소드를 호출할 수 있습니다.   
-따라서 데이터 매핑 로직이 변경되더라도 AnyDataMapper를 사용하는 코드는 변경할 필요가 없어집니다.
+AnyDataMapper는 DataMapper 프로토콜을 구현하는 어떠한 타입도 받아들이면서  
+동시에 해당 타입의 transform 메소드를 호출할 수 있습니다.  
+따라서 데이터 매핑 로직이 변경되더라도 AnyDataMapper를 사용하는 코드는 변경할 필요가 없어집니다.  
 
 <br> 
 
-이제 Repository는 아래와 같이 DTO와 Entity을 지정하기만 하면 AnyDataMapper에 대한 구체타입을 주입 받을 수 있게 됩니다.
+이제 Repository는 아래와 같이 DTO와 Entity을 지정하기만 하면 AnyDataMapper에 대한 구체타입을 주입 받을 수 있게 됩니다.  
+
 ```swift
 final class DefaultAccountRepository: AccountRepository {
     @Inject private var userDataMapper: AnyDataMapper<UserDTO, UserEntity>
