@@ -97,7 +97,7 @@ someCompletable에서 error 이벤트가 전달될 경우 마찬가지로 스트
 
 <br>
 
-### 문제 1, 2에 대한 해결 → materialize를 활용하자!
+### 문제 1, 2에 대한 해결 → materialize의 활용
 
 이를 해결하기 위해 저는 materialize를 함께 활용했습니다.
 
