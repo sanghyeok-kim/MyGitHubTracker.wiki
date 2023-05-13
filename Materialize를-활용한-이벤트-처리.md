@@ -101,7 +101,7 @@ someCompletable에서 error 이벤트가 전달될 경우 마찬가지로 스트
 
 이를 해결하기 위해 저는 materialize를 함께 활용했습니다.
 
-materialize 연산자는 Observable의 이벤트를 Event 열거형으로 감싸서 방출합니다.  
+materialize 연산자는 Observable의 이벤트를 Event 열거형(Next, Error, Completed)으로 감싸서 방출합니다.  
 따라서 error가 전달되어도 에러 이벤트를 일반적인 이벤트로 처리할 수 있어 스트림이 종료되지 않습니다.  
 
 또한 materialize을 사용하면 이벤트의 세부적인 결과를 아래와 같이 편리하게 나눌 수 있다는 장점이 있습니다.
@@ -109,9 +109,47 @@ materialize 연산자는 Observable의 이벤트를 Event 열거형으로 감싸
 2. 실패한 경우(error)
 3. 성공 또는 실패한 경우(next, completed, error)
 
+이 외에도 아래 Event 열거형이 제공하는 프로퍼티를 활용하면 여러가지 경우에 대응할 수 있습니다.
+
+```swift
+extension Event {
+    /// Is `completed` or `error` event.
+    public var isStopEvent: Bool {
+        switch self {
+        case .next: return false
+        case .error, .completed: return true
+        }
+    }
+
+    /// If `next` event, returns element value.
+    public var element: Element? {
+        if case .next(let value) = self {
+            return value
+        }
+        return nil
+    }
+
+    /// If `error` event, returns error.
+    public var error: Swift.Error? {
+        if case .error(let error) = self {
+            return error
+        }
+        return nil
+    }
+
+    /// If `completed` event, returns `true`.
+    public var isCompleted: Bool {
+        if case .completed = self {
+            return true
+        }
+        return false
+    }
+}
+```
+
 <br>
 
-materialize를 보다 편리하게 사용하기 위해 아래와 같은 커스텀 연산자를 만들었습니다.
+저는 UseCase 메소드 호출 결과에 대한 materialize를 보다 편리하게 사용하기 위해 아래와 같은 커스텀 연산자를 만들었습니다.
 ```swift
 extension ObservableType {
     func flatMapMaterialized<T>(_ selector: @escaping (Element) -> Observable<T>) -> Observable<Event<T>> {
@@ -161,9 +199,13 @@ avatarImageData
     .disposed(by: disposeBag)
 ```
 
-이처럼 materialize를 활용하면 스트림이 끊기지 않도록 유지하며 성공, 에러, 완료에 대한 처리를 각각 할 수 있다는 이점이 있습니다.  
-특히 스트림이 에러로 인해 종료되는 문제를 방지하면서 동시에 에러를 적절히 처리할 수 있다는 점이 매력적으로 느껴졌습니다.  
+<br>
 
+이처럼 materialize 연산자를 사용하면 UseCase에서 발생하는 이벤트를 Wrapping하여 ViewModel에 전달합니다.    
+그리고 ViewModel은 이벤트를 분석하여 성공 또는 실패에 대한 처리를 각각 할 수 있게 됩니다.  
+
+스트림이 끊기지 않도록 유지하면서 UseCase 이벤트의 결과를 직관적으로 분류할 수 있다는 점이 마음에 들었고,  
+특히 에러가 발생해도 스트림이 종료되는 문제를 방지하면서 에러에 대한 사용자 응답을 적절히 처리할 수 있어 편리했습니다.  
 
 https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/dc9e2fc8-0de6-4f10-9a0f-d0d44d348bf5
 
