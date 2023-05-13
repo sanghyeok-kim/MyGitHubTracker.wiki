@@ -174,12 +174,12 @@ extension ObservableType {
 이 연산자를 사용하여 다음과 같이 View Input - UseCase - View Output 스트림을 처리하는 예시 코드는 다음과 같습니다.
 ```swift
 let avatarImageData = input.fetchUserImageButtonDidTap
-        .map { $0.avatarImageURL }
-        .withUnretained(self)
-        .flatMapMaterialized { `self`, url in
-            self.urlDataUseCase.fetch(from: url)
-        }
-        .share()
+    .map { $0.avatarImageURL }
+    .withUnretained(self)
+    .flatMapMaterialized { `self`, url in
+        self.urlDataUseCase.fetch(from: url)
+    }
+    .share()
         
 avatarImageData
     .compactMap { $0.element } // 성공한 경우
