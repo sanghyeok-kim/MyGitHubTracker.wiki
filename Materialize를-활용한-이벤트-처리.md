@@ -218,7 +218,7 @@ https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/dc9e2fc8-0de6-4
 ### 에러 처리를 위해 catch를 사용할 수 있지 않는가?
 
 물론 catch 연산자를 사용하여 에러 처리를 할 수 있습니다.  
-catch는 Observable이 에러를 방출하면 대체할 Observable을 제공하는 데 사용되므로,  
+catch는 Observable이 에러를 방출하면 대체할 Observable을 제공하여  
 materialize와 마찬가지로 스트림이 종료되지 않게 처리할 수 있습니다.  
 
 그러나 catch와 materialize는 서로 목적이 약간 다르다고 판단했습니다.
