@@ -93,7 +93,7 @@ final class URLSessionImageCacheService: ImageCacheService {
 
 **2. 하나의 클래스가 너무 많은 책임을 갖습니다.**
   - URLSessionImageCacheService는 이미지를 가져오는 과정에서 네트워킹, 캐싱, Image 변환 작업을 모두 수행합니다.
-  - 이는 SRP를 위반하여 유지보수성과 확장성을 떨어뜨립니다.
+  - 이는 SRP(단일 책임 원칙)를 위반하여 유지보수성과 확장성을 떨어뜨립니다.
 
 <br>
 <br>
