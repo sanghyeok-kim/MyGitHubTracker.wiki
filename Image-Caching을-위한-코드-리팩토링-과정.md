@@ -414,7 +414,7 @@ final class DiskCache: DiskCachable {
 
 <br>
 
-### ImageDownloadService에서 UIKit 의존성 분리 (+ 클래스명에 들어간 'Image'를 'Data'로 변경)
+### ImageDownloadService에서 UIKit 의존성 분리 (+ 클래스명에 포함된 Image를 Data로 변경)
 ```swift
 protocol URLDataService {
     func fetch(from url: URL, completion: @escaping ((Result<Data, NetworkError>) -> Void))
