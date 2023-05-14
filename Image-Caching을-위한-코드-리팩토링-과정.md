@@ -175,7 +175,7 @@ diskCaching 과정에서는 내부 저장소에 있는 이미지를 읽어와야
 
 <br>
 
-### 디스크 캐싱 책임 분리
+### 디스크 캐싱 책임만 갖는 별도의 클래스로 분리
 ```swift
 protocol DiskCachable {
     func lookUpImage(by imageName: String, completion: @escaping (UIImage?) -> Void)
@@ -222,7 +222,7 @@ final class DiskCache {
 
 <br>
 
-### 메모리 캐싱 책임 분리
+### 메모리 캐싱 책임만 갖는 별도의 클래스로 분리
 ```swift
 protocol MemoryCachable {
     func lookUpImage(by imageName: String) -> UIImage?
@@ -252,7 +252,7 @@ final class MemoryCache: MemoryCachable {
 
 <br>
 
-### 네트워킹 책임 분리
+### 네트워킹 책임만 갖는 별도의 클래스로 분리
 
 ```swift
 protocol ImageDownloadService {
@@ -281,7 +281,8 @@ final class URLSessionImageDownloadService: ImageDownloadService {
 
 <br>
 
-이렇게 캐싱과 네트워킹 책임을 모두 분리하여 별도의 클래스로 분리했고, 이들을 사용하여 캐싱된 이미지를 로드하는 Repository 클래스를 만들 수 있었습니다.
+이렇게 캐싱과 네트워킹 책임을 모두 분리하여 별도의 클래스로 분리했고,  
+이들을 사용하여 캐싱된 이미지를 로드하는 Repository 클래스를 만들 수 있었습니다.
 
 ```swift
 protocol ImageDownloadRepository {
@@ -413,7 +414,7 @@ final class DiskCache: DiskCachable {
 
 <br>
 
-### ImageDownloadService에서 UIKit 의존성 분리 (+ 클래스명을 Image가 들어가지 않도록 변경)
+### ImageDownloadService에서 UIKit 의존성 분리 (+ 클래스명에 Image가 들어가지 않도록 변경)
 ```swift
 protocol URLDataService {
     func fetch(from url: URL, completion: @escaping ((Result<Data, NetworkError>) -> Void))
@@ -487,6 +488,8 @@ final class CachedImageFetchRepository: ImageFetchRepository {
 
 이렇게 함으로써 UIImage 뿐만 아니라 Data 타입으로 변환할 수 있는 모든 타입에 대한 캐싱이 가능해지며,  
 UIKit에 의존하지 않는 캐싱 객체를 구현할 수 있습니다.
+
+<br>
 
 ---
 
