@@ -86,12 +86,12 @@ final class URLSessionImageCacheService: ImageCacheService {
 
 ### 위 코드의 문제점
 
-1. downloadTask에서 Data(contentsOf:)를 사용해 이미지 파일을 로드합니다.
+**1. downloadTask에서 Data(contentsOf:)를 사용해 이미지 파일을 로드합니다.**
   - Data(contentsOf:)는 현재 스레드를 block하며, 동기적으로 동작합니다.
   - 큰 이미지 데이터를 로드할 경우 사용자 인터페이스가 중단될 수 있으며, 이로 인해 앱 반응성이 떨어지고 사용자 경험이 저해될 수 있습니다.
   - 또한 이미지를 동시에 여러 개 로드해야 한다면 각 이미지 로드가 완료될 때 까지 다른 이미지 로드가 대기해야 합니다.
 
-2. 하나의 클래스가 너무 많은 책임을 갖습니다.
+**2. 하나의 클래스가 너무 많은 책임을 갖습니다.**
   - URLSessionImageCacheService는 이미지를 가져오는 과정에서 네트워킹, 캐싱, Image 변환 작업을 모두 수행합니다.
   - 이는 SRP를 위반하여 유지보수성과 확장성을 떨어뜨립니다.
 
