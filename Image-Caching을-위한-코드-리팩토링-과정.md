@@ -133,7 +133,7 @@ private func downloadImage(from url: URL, completion: @escaping((Result<UIImage,
 }
 ```
 이미지 로드를 위해 사용하는 URLSession을 downloadTask 대신 dataTask로 변경했습니다. 
-  - downloadTask는 이미지를 내부 임시 디렉토리에 다운로드하고, 해당 경로의 URL을 반환하므로,  
+  - downloadTask는 이미지를 내부 임시 디렉토리에 다운로드하고 해당 경로의 URL을 반환하므로  
 경로에 저장되어있는 이미지 파일을 읽기 위해 Data(contentsOf:)를 사용해야 합니다.
   - 반면 dataTask의 경우 이미지를 Data 타입으로 직접 반환하므로, Data(contentsOf:)를 사용하지 않아도 됩니다.
 
