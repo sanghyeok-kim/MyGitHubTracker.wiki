@@ -281,7 +281,7 @@ final class URLSessionImageDownloadService: ImageDownloadService {
 
 <br>
 
-이렇게 캐싱과 네트워킹 책임을 모두 분리하여, 아래와 같이 캐싱된 이미지를 로드하는 Repository 타입을 만들 수 있었습니다.
+이렇게 캐싱과 네트워킹 책임을 모두 분리하여 별도의 클래스로 분리했고, 이들을 사용하여 캐싱된 이미지를 로드하는 Repository 클래스를 만들 수 있었습니다.
 
 ```swift
 protocol ImageDownloadRepository {
@@ -335,27 +335,47 @@ final class CachedImageDownloadRepository: ImageDownloadRepository {
 
 Repository는 아키텍처 계층상 Data Layer에 있는 객체이므로, UIKit에 대한 의존성을 가져선 안됩니다.  
 따라서 UIImage로 변환하는 책임은 Presentaion Layer가 하도록 전가하고,  
-Repository는 캐싱 로직에서 오직 Data 타입만을 다루도록 변경하였습니다.
-
-우선 MemoryCache와 DiskCache, 그리고 네트워킹 객체인 Service가 UIImage 타입이 아닌 Data 타입을 반환하도록 변경하였습니다.  
-해당 내용은 코드가 길어져 접어두었습니다.  
+Repository는 캐싱 로직에서 오직 Data 타입만을 다루도록 변경하겠습니다.
 
 <br>
 
-<details>
-<summary>전체 코드 보기(MemoryCache, DiskCache, URLSessionImageFetchService)</summary>
+### MemoryCache에서 UIKit 의존성 분리
+```swift
+protocol MemoryCachable {
+    func lookUpData(by key: String) -> Data?
+    func storeData(_ data: Data, forKey key: String)
+}
+```
+```swift
+final class MemoryCache: MemoryCachable {
+    static let shared = MemoryCache()
+    
+    private let cache = NSCache<NSString, NSData>()
+    
+    private init() { }
+    
+    func lookUpData(by key: String) -> Data? {
+        let cachedData = cache.object(forKey: key as NSString)
+        return cachedData as Data?
+    }
+    
+    func storeData(_ data: Data, forKey key: String) {
+        cache.setObject(data as NSData, forKey: key as NSString, cost: data.count)
+    }
+}
+```
+
+<br>
+
+### DiskCache에서 UIKit 의존성 분리
 
 ```swift
 protocol DiskCachable {
     func lookUpData(by key: String, completion: @escaping (Data?) -> Void)
     func storeData(_ data: Data, forKey key: String)
 }
-
-protocol MemoryCachable {
-    func lookUpData(by key: String) -> Data?
-    func storeData(_ data: Data, forKey key: String)
-}
-
+```
+```swift
 final class DiskCache: DiskCachable {
     
     static let shared = DiskCache()
@@ -389,32 +409,18 @@ final class DiskCache: DiskCachable {
         try? data.write(to: filePath)
     }
 }
-
-final class MemoryCache: MemoryCachable {
-    static let shared = MemoryCache()
-    
-    private let cache = NSCache<NSString, NSData>()
-    
-    private init() { }
-    
-    func lookUpData(by key: String) -> Data? {
-        let cachedData = cache.object(forKey: key as NSString)
-        return cachedData as Data?
-    }
-    
-    func storeData(_ data: Data, forKey key: String) {
-        cache.setObject(data as NSData, forKey: key as NSString, cost: data.count)
-    }
-}
 ```
 
+<br>
+
+### ImageDownloadService에서 UIKit 의존성 분리 (+ 클래스명을 Image가 들어가지 않도록 변경)
 ```swift
-protocol ImageFetchService {
-    func fetchImageData(from url: URL, completion: @escaping ((Result<Data, NetworkError>) -> Void))
+protocol URLDataService {
+    func fetch(from url: URL, completion: @escaping ((Result<Data, NetworkError>) -> Void))
 }
 
-final class URLSessionImageFetchService: ImageFetchService {
-    func fetchImageData(from url: URL, completion: @escaping ((Result<Data, NetworkError>) -> Void)) {
+final class URLSessionURLDataService: URLDataFetchService {
+    func fetchData(from url: URL, completion: @escaping ((Result<Data, NetworkError>) -> Void)) {
         URLSession.shared.dataTask(with: url) { data, response, error in
             if let error = error {
                 completion(.failure(.errorDetected(error: error)))
@@ -432,8 +438,6 @@ final class URLSessionImageFetchService: ImageFetchService {
 }
 ```
 
-</details>
-
 <br>
 <br>
 
@@ -448,7 +452,7 @@ final class CachedImageFetchRepository: ImageFetchRepository {
     
     @Inject private var memoryCache: MemoryCachable
     @Inject private var diskCache: DiskCachable
-    @Inject private var imageFetchService: ImageFetchService
+    @Inject private var urlDataService: URLDataService
     
     private init() { }
     
@@ -465,7 +469,7 @@ final class CachedImageFetchRepository: ImageFetchRepository {
                 self?.memoryCache.storeData(data, forKey: imageName)
                 completion(.success(data))
             } else {
-                self?.imageFetchService.fetchImageData(from: url) { [weak self] result in
+                self?.urlDataService.fetchData(from: url) { [weak self] result in
                     switch result {
                     case .success(let data):
                         self?.memoryCache.storeData(data, forKey: imageName)
