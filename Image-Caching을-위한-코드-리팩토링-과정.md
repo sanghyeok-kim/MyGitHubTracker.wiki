@@ -489,6 +489,7 @@ final class CachedImageFetchRepository: ImageFetchRepository {
 이렇게 함으로써 UIImage 뿐만 아니라 Data 타입으로 변환할 수 있는 모든 타입에 대한 캐싱이 가능해지며,  
 UIKit에 의존하지 않는 캐싱 객체를 구현할 수 있습니다.
 
+
 <br>
 
 ---
