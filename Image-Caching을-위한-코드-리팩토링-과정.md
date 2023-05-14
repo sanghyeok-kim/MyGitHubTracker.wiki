@@ -484,7 +484,9 @@ UIKit에 의존하지 않는 캐싱 객체를 구현할 수 있습니다.
 
 ---
 
-실제 프로젝트에서는 escaping closure를 사용하지 않고,  
+위 코드처럼 escaping closure를 사용할 경우, 연속된 비동기 처리를 위해 인덴트가 늘어나 가독성이 저해되는 문제가 있습니다.
+
+따라서 실제 프로젝트에서는 escaping closure 방식이 아닌,
 RxSwift를 사용하는 방식과 async/await를 사용하는 방식으로 각각 구현했습니다.
 
 [CachedURLDataFetchRepository.swift](https://github.com/sanghyeok-kim/MyGitHubTracker/blob/main/MyGitHubTracker/MyGitHubTracker/Source/Data/Repository/CachedURLDataFetchRepository.swift)
