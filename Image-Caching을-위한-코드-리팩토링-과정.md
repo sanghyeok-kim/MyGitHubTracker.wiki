@@ -173,8 +173,6 @@ diskCaching 과정에서는 내부 저장소에 있는 이미지를 읽어와야
 
 현재 URLSessionImageCacheService는 총 4가지의 책임을 갖고 있으며, 이들을 독립적인 클래스로 분리할 필요가 있습니다.
 
-<br>
-
 ### 디스크 캐싱 책임만 갖는 별도의 클래스로 분리
 ```swift
 protocol DiskCachable {
