@@ -340,6 +340,8 @@ Repository는 캐싱 로직에서 오직 Data 타입만을 다루도록 변경�
 우선 MemoryCache와 DiskCache, 그리고 네트워킹 객체인 Service가 UIImage 타입이 아닌 Data 타입을 반환하도록 변경하였습니다.  
 해당 내용은 코드가 길어져 접어두었습니다.  
 
+<br>
+
 <details>
 <summary>전체 코드 보기(MemoryCache, DiskCache, URLSessionImageFetchService)</summary>
 
