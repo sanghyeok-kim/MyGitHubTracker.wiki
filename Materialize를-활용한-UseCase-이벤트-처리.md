@@ -211,6 +211,12 @@ avatarImageData
 
 <br>
 
+https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/6e3cbccb-06f2-4ddb-ae21-e08f5de04f75
+
+*에러가 발생해도 스트림이 dispose 되지 않고 계속 유지되어, 사용자가 다시 요청할 수 있는 모습*
+
+<br>
+
 ---
 
 ### 에러 처리를 위해 catch를 사용할 수 있지 않는가?
