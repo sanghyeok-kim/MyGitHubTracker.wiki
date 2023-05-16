@@ -117,7 +117,7 @@ Coordinator는 자식 Coordinator들을 가질 수 있으며, 이들에 대한 R
 
 
 또한 자식 Coordinator도 마찬가지로 부모 Coordinator를 프로퍼티로 가지지 않습니다.  
-대신, Coordinator Flow 종료시 필요한 동작이 있다면 flowCompletionDelegate를 선언하고 이를 Parent가 채택해서 구현하도록 합니다.  
+대신, Coordinator Flow 종료시 필요한 동작이 있다면 flowCompletionDelegate를 선언하고 이를 Parent가 채택해서 구현하도록 했습니다.  
 
 ```swift
 protocol LoginCoordinator: Coordinator {
@@ -126,3 +126,13 @@ protocol LoginCoordinator: Coordinator {
 }
 ```
 
+<br>
+<br>
+
+---
+
+이렇게 프로젝트에 Coordinator Pattern을 적용하면서 ViewController 사이의 결합도를 낮추고, 화면 전환에 대한 책임을 분리할 수 있었습니다.  
+ViewController는 자신의 lifecycle과 사용자 이벤트에만 집중하면 되며, 화면 전환 로직은 Coordinator에서만 관리하면 됩니다.  
+
+만약 새로운 화면을 추가하거나 화면 전환을 수정해야할 때,  
+ViewController와 Coordinator는 해당 변경에 대해 서로 격리되어 있으므로 유지보수가 편리하고 확장성을 증가시킬 수 있었습니다.
