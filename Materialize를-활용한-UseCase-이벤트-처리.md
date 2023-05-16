@@ -28,7 +28,7 @@ input.tableViewDidRefresh
 
 <br>
 
-https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/1d54ad52-4876-4e95-927b-0196bdbe0a06
+https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/fc51bdaa-d5b5-4bb6-a6ab-e29d1a57f5fc
 
 *에러 발생시 스트림이 dispose 되어, 이후에 다시 사용자가 이벤트를 보내도 더 이상 처리되지 않는 모습*
 
