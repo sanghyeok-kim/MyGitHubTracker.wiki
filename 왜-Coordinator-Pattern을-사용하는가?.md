@@ -131,8 +131,8 @@ protocol LoginCoordinator: Coordinator {
 
 ---
 
-이렇게 프로젝트에 Coordinator Pattern을 적용하면서 ViewController 사이의 결합도를 낮추고, 화면 전환에 대한 책임을 분리할 수 있었습니다.  
-ViewController는 자신의 lifecycle과 사용자 이벤트에만 집중하면 되며, 화면 전환 로직은 Coordinator에서만 관리하면 됩니다.  
+이렇게 프로젝트에 Coordinator Pattern을 적용하면서 ViewController간 결합도를 낮추고, 화면 전환에 대한 책임을 분리할 수 있었습니다.  
+ViewController는 자신의 lifecycle과 사용자 이벤트에만 집중하면 되며, 화면 전환 로직은 Coordinator가 관리하게 됩니다.  
 
 만약 새로운 화면을 추가하거나 화면 전환을 수정해야할 때,  
 ViewController와 Coordinator는 해당 변경에 대해 서로 격리되어 있으므로 유지보수가 편리하고 확장성을 증가시킬 수 있었습니다.
