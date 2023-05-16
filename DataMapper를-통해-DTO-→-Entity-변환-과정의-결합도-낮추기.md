@@ -119,7 +119,7 @@ final class DefaultAccountRepository: AccountRepository {
 
 ---
 
-*각주*  
+#### *각주*
 
 그렇다고 toDomain과 같은 메소드를 사용해 DTO에서 직접 Entity를 변환하는 것이 잘못된 방식이라고 할 수 있을까요?  
 해당 방식도 '의존성 방향이 저수준에서 고수준으로 향할 것'이라는 클린 아키텍처의 대원칙에 어긋나지 않습니다.  
