@@ -201,15 +201,13 @@ avatarImageData
 
 <br>
 
+### 결론
+
 이처럼 materialize 연산자를 사용하면 UseCase에서 발생하는 이벤트를 Wrapping하여 ViewModel에 전달합니다.    
 그리고 ViewModel은 이벤트를 분석하여 성공 또는 실패에 대한 처리를 각각 할 수 있게 됩니다.  
 
 스트림이 끊기지 않도록 유지하면서 UseCase 이벤트의 결과를 직관적으로 분류할 수 있다는 점이 마음에 들었고,  
 특히 에러가 발생해도 스트림이 종료되는 문제를 방지하면서 에러에 대한 사용자 응답을 적절히 처리할 수 있어 편리했습니다.  
-
-https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/dc9e2fc8-0de6-4f10-9a0f-d0d44d348bf5
-
-*(에러가 발생해도 dispose 되지 않고 계속 스트림이 유지되는 모습)*
 
 <br>
 
