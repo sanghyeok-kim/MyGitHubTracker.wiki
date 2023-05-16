@@ -1,4 +1,7 @@
 ## 초기 구현 코드
+
+프로젝트 초기 Image Caching을 위해 구현한 타입은 아래와 같습니다.
+
 ```swift
 protocol ImageCacheService {
     func fetchImage(from url: URL, completion: @escaping (Result<UIImage, ImageNetworkError>) -> ())
@@ -164,7 +167,7 @@ diskCaching 과정에서는 내부 저장소에 있는 이미지를 읽어와야
 <br>
 <br>
 
-## 코드 개선 2) 책임 분리하기
+## 코드 개선 2-1) 책임 분리하기 - 디스크 캐싱 / 메모리 캐싱 / 네트워킹
 
 - 디스크 캐싱
 - 메모리 캐싱
@@ -330,7 +333,8 @@ final class CachedImageDownloadRepository: ImageDownloadRepository {
 
 <br>
 
-### 이미지 변환 책임 분리 (UIKit 의존성 분리)
+
+## 코드 개선 2-2) 책임 분리하기 - 이미지 변환 책임(= UIKit 의존성) 분리
 
 마지막으로 이미지 변환 책임까지 분리해 보겠습니다. 
 
@@ -342,7 +346,7 @@ Repository는 캐싱 로직에서 오직 Data 타입만을 다루도록 변경�
 
 ### MemoryCache에서 UIKit 의존성 분리
 ```swift
-protocol MemoryCachable {
+protocol MemoryCachable { // UIImage 대신 Data 타입을 반환
     func lookUpData(by key: String) -> Data?
     func storeData(_ data: Data, forKey key: String)
 }
@@ -371,7 +375,7 @@ final class MemoryCache: MemoryCachable {
 ### DiskCache에서 UIKit 의존성 분리
 
 ```swift
-protocol DiskCachable {
+protocol DiskCachable { // UIImage 대신 Data 타입을 반환
     func lookUpData(by key: String, completion: @escaping (Data?) -> Void)
     func storeData(_ data: Data, forKey key: String)
 }
@@ -494,8 +498,11 @@ UIKit에 의존하지 않는 캐싱 객체를 구현할 수 있습니다.
 
 ---
 
-위 코드처럼 escaping closure를 사용할 경우,  
-연속된 비동기 처리를 위해 인덴트가 늘어나 가독성이 저해되는 문제가 있습니다.
+<br>
+
+비동기 작업 처리를 위해 escaping closure를 사용한 방식은  
+연속된 비동기 처리 과정에서 발생할 수 있는 여러 문제가 있습니다.  
+(가독성 저하, completion 호출을 누락할 수 있는 휴먼 에러 가능성)
 
 따라서 실제 프로젝트에서는 escaping closure 방식이 아닌,  
 RxSwift를 사용하는 방식과 async/await를 사용하는 방식으로 각각 구현했습니다.
@@ -545,11 +552,11 @@ final class CachedURLDataFetchRepository: URLDataFetchRepository {
         let dataName = url.lastPathComponent
         
         return fetchFromMemoryCache(dataName: dataName)
-            .catch { [weak self] error in
+            .catch { [weak self] _ in
                 guard let self = self else { return .error(FileSystemError.objectDeallocated) }
                 return self.fetchFromDiskCache(dataName: dataName)
             }
-            .catch { [weak self] error in
+            .catch { [weak self] _ in
                 guard let self = self else { return .error(FileSystemError.objectDeallocated) }
                 return self.fetchFromRemoteAndCache(from: url, dataName: dataName)
             }
@@ -559,7 +566,7 @@ final class CachedURLDataFetchRepository: URLDataFetchRepository {
 // MARK: - Supporting Methods
 
 private extension CachedURLDataFetchRepository {
-    private func fetchFromMemoryCache(dataName: String) -> Single<Data> {
+    func fetchFromMemoryCache(dataName: String) -> Single<Data> {
         return Single.create { [weak self] single in
             guard let self = self else {
                 single(.failure(FileSystemError.objectDeallocated))
@@ -575,7 +582,7 @@ private extension CachedURLDataFetchRepository {
         }
     }
     
-    private func fetchFromDiskCache(dataName: String) -> Single<Data> {
+    func fetchFromDiskCache(dataName: String) -> Single<Data> {
         return diskCache
             .lookUpData(by: dataName)
             .do(onSuccess: { [weak self] data in
@@ -583,7 +590,7 @@ private extension CachedURLDataFetchRepository {
             })
     }
     
-    private func fetchFromRemoteAndCache(from url: URL, dataName: String) -> Single<Data> {
+    func fetchFromRemoteAndCache(from url: URL, dataName: String) -> Single<Data> {
         return urlDataService.fetchData(from: url)
             .do(onSuccess: { [weak self] data in
                 self?.memoryCache.storeData(data, forKey: dataName)
