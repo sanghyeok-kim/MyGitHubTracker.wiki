@@ -444,11 +444,8 @@ final class URLSessionURLDataService: URLDataFetchService {
 ```
 
 <br>
-<br>
 
-### 최종 코드
-
-최종적으로 리팩토링된 CachedImageFetchRepository는 아래와 같습니다.
+### 최종적으로 모든 책임을 분리하여 리팩토링된 CachedImageFetchRepository 코드
 
 ```swift
 final class CachedImageFetchRepository: ImageFetchRepository {
@@ -496,7 +493,7 @@ UIKit에 의존하지 않는 캐싱 객체를 구현할 수 있습니다.
 
 <br>
 
----
+## 코드 개선 3) 비동기 처리 코드 개선하기
 
 <br>
 
