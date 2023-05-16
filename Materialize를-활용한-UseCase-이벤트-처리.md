@@ -28,6 +28,13 @@ input.tableViewDidRefresh
 
 <br>
 
+https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/1d54ad52-4876-4e95-927b-0196bdbe0a06
+
+*에러 발생시 스트림이 dispose 되어, 이후에 다시 사용자가 이벤트를 보내도 더 이상 처리되지 않는 모습*
+
+
+<br>
+
 ### 문제 2. UseCase의 반환 타입이 Completable일 경우, onCompleted가 실행되지 않음
 
 ```swift
