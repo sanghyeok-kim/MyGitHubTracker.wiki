@@ -73,9 +73,9 @@ someCompletable는 항상 completed 이벤트를 방출하니까, 버튼을 누�
 
 1번 조건은 충족되었으나, 2번 조건이 만족되지 않았기에 onCompleted 블록이 실행되지 않습니다.  
 그렇다고 1번 조건을 충족시키자니, source observable인 buttonDidTap은 Relay 타입입니다.  
-즉, 절대 스스로 종료되지 않는 스트림입니다.  
+즉, 절대 completed 방출하지 않는 스트림입니다.  
 
-그렇기에 위 코드는 근본적으로 onCompleted가 실행될 수 없는 것입니다.
+그렇기에 위 코드는 근본적으로 onCompleted 블록이 실행될 수 없는 것입니다.
 
 <br>
 
@@ -200,7 +200,7 @@ avatarImageData
     .disposed(by: disposeBag)
 
 avatarImageData
-    .filter { $0.isCompleted } // 성공 또는 실패한 경우
+    .filter { $0.isStopEvent } // 성공 또는 실패한 경우
     .map { _ in false }
     .bind(to: output.isLoadingIndicatorVisible)
     .disposed(by: disposeBag)
