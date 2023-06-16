@@ -68,12 +68,14 @@ someCompletable는 항상 completed 이벤트를 방출하니까, 버튼을 누�
 
 위 코드에서 subscribe의 onCompletable 블록이 실행되기 위해서는 아래 조건들이 모두 만족되어야 합니다.  
 
-1. flatMap으로 관찰중인 sub-observable이 모두 complete 될 것
+1. flatMap으로 관찰중인 sub-observable들이 모두 complete 될 것
 2. 관찰중인 source observable이 complete 될 것
 
-1번 조건은 충족되었으나, 2번 조건이 만족되지 않았기에 onCompleted 블록이 실행되지 않습니다.  
-그렇다고 1번 조건을 충족시키자니, source observable인 buttonDidTap은 Relay 타입입니다.  
-즉, 절대 completed 방출하지 않는 스트림입니다.  
+1번 조건-flatMap에서 호출한 메소드가 completed 이벤트를 방출-은 충족되었으나,  
+2번 조건-buttonDidTap이 completed 이벤트를 방출-이 만족되지 않았기에 onCompleted 블록이 실행되지 않습니다.  
+
+그렇다고 2번 조건을 충족시키자니, source observable인 buttonDidTap은 UI와 관련한 작업이므로
+Relay 타입으로 선언했기 때문에 절대 completed를 방출하지 않습니다.
 
 그렇기에 위 코드는 근본적으로 onCompleted 블록이 실행될 수 없는 것입니다.
 
