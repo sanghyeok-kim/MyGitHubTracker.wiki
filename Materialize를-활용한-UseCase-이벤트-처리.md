@@ -182,6 +182,7 @@ extension ObservableType {
 
 이 연산자를 사용하여 다음과 같이 View Input - UseCase - View Output 스트림을 처리하는 예시 코드는 다음과 같습니다.
 ```swift
+// flatMapMaterialized
 let avatarImageData = input.fetchUserImageButtonDidTap
     .map { $0.avatarImageURL }
     .withUnretained(self)
@@ -203,9 +204,30 @@ avatarImageData
 
 avatarImageData
     .filter { $0.isStopEvent } // 성공 또는 실패한 경우
-    .map { _ in false }
-    .bind(to: output.isLoadingIndicatorVisible)
+    .map { _ in } 
+    .bind(to: output.hideLoadingIndicator)
     .disposed(by: disposeBag)
+```
+```swift
+// flatMapCompletableMaterialized
+let accessToken = input.userDidAuthorize
+    .withUnretained(self)
+    .flatMapCompletableMaterialized { `self`, url in
+        self.loginUseCase.fetchAndStoreAccessToken(with: url)
+    }
+    .share()
+
+accessToken
+    .filter { $0.isCompleted } // 성공한 경우
+    // do something
+
+accessToken
+    .compactMap { $0.error } // 실패한 경우
+    // do something
+
+accessToken
+    .filter { $0.isStopEvent } // 성공 또는 실패한 경우
+    // do something
 ```
 
 <br>
