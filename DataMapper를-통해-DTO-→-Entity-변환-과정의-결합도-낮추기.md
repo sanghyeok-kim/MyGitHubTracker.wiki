@@ -44,7 +44,7 @@ DTO 타입이 '자신을 Entity 타입으로 변환 시키는 것'에 대한 책
 ### 해결 - DataMapper 타입 구현
 
 이러한 문제를 해결하기 위해,  
-Service 계층의 DTO를 UseCase 계층에서 사용되는 Entity로 변환할 수 있는 DataMapper 타입을 별도로 구현했습니다.
+Service 계층의 DTO를 UseCase 계층에서 사용되는 Entity로 변환할 수 있는 DataMapper 프로토콜 타입을 별도로 구현했습니다.
 ```swift
 protocol DataMapper {
     associatedtype Input
