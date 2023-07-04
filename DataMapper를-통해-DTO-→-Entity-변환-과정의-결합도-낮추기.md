@@ -13,6 +13,7 @@ UseCase 계층은 Interface나 Protocol을 통해 데이터를 받아들이므�
 이는 또한 UseCase 계층이 Service 계층에 대해 알아야 하는 정보를 최소화하며, 각 계층의 독립성을 보장합니다.
 
 <br>
+<br>
 
 ### 문제 상황 - DTO가 Entity 객체를 직접 의존
 
@@ -38,6 +39,7 @@ DTO 타입이 '자신을 Entity 타입으로 변환 시키는 것'에 대한 책
 저는 각 계층의 타입들이 순수하게 자신의 책임에만 집중하게 만들고 싶었습니다.  
 
 <br>
+<br>
 
 ### 해결 - DataMapper 타입 구현
 
@@ -53,6 +55,8 @@ protocol DataMapper {
 ```
 DataMapper는 DTO와 Entity 사이의 변환을 캡슐화하므로, 이 두 타입 사이의 결합도를 느슨하게 만들어줄 수 있습니다.  
 또한 변환 작업에 대한 책임만을 갖게되는 별도의 타입으로서의 역할을 수행하게 됩니다.
+
+<br>
 <br>
 
 ### 문제 상황 - 프로토콜에 연관 타입이 포함되어 컴파일 타임에 타입 추론 불가
@@ -85,6 +89,7 @@ Container.shared.register(service: DataMapper.self) { UserDataMapper() }
 즉, 연관 타입은 프로토콜을 구현하는 타입이 정해지면 결정되는 타입이므로  
 ‘구체적인 타입’으로써 동작할 수는 없고, 그저 ‘제약 조건’으로만 작용할 수 있는 것입니다.  
 
+<br>
 <br>
 
 ### 해결 - Type Eraser Pattern 사용
