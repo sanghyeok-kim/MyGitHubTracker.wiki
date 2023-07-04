@@ -82,11 +82,11 @@ Container.shared.register(service: DataMapper.self) { UserDataMapper() }
 // Error: Protocol 'DataMapper' can only be used as a generic constraint because it has Self or associated type requirements
 ```
 
-이처럼 연관 타입이 있는 프로토콜은 컴파일 타임에 구체적으로 어떤 타입인지 결정되지 않기 때문에  
-컴파일 타임에 할당을 위한 메모리 크기 등을 정할 수 없고,  
-따라서 변수, 컬렉션, 함수의 인자 및 반환 타입으로 사용할 수 없습니다.  
+이처럼 연관 타입이 있는 프로토콜은 컴파일 타임에 구체적으로 어떤 타입인지 결정되지 않습니다.  
+따라서 컴파일 타임에 할당을 위한 메모리 크기 등을 정할 수 없고,  
+변수, 함수의 매개변수 또는 반환 타입 등으로 사용할 수 없습니다.  
 
-즉, 연관 타입은 프로토콜을 구현하는 타입이 정해지면 결정되는 타입이므로  
+즉, 연관 타입은 런타임에 프로토콜을 채택한 타입이 무엇인지 정해지면 결정되는 타입이므로  
 ‘구체적인 타입’으로써 동작할 수는 없고, 그저 ‘제약 조건’으로만 작용할 수 있는 것입니다.  
 
 <br>
