@@ -108,7 +108,7 @@ someCompletable에서 error 이벤트가 전달될 경우 마찬가지로 스트
 
 ### 문제 1, 2에 대한 해결 → materialize의 활용
 
-이를 해결하기 위해 저는 materialize를 함께 활용했습니다.
+**이를 해결하기 위해, 저는 materialize 연산자를 활용하는 방법을 시도해 봤습니다.**
 
 materialize 연산자는 Observable의 이벤트를 Event 열거형(Next, Error, Completed)으로 감싸서 방출합니다.  
 따라서 error가 전달되어도 에러 이벤트를 일반적인 이벤트로 처리할 수 있어 스트림이 종료되지 않습니다.  
@@ -232,13 +232,13 @@ accessToken
 
 <br>
 
-### 결론
+### 소감
 
-이처럼 materialize 연산자를 사용하면 UseCase에서 발생하는 이벤트를 Wrapping하여 ViewModel에 전달합니다.    
+materialize 연산자를 사용하면 UseCase에서 발생하는 이벤트들을 Event 타입으로 Wrapping하여 ViewModel에 전달합니다.  
 그리고 ViewModel은 이벤트를 분석하여 성공 또는 실패에 대한 처리를 각각 할 수 있게 됩니다.  
 
 스트림이 끊기지 않도록 유지하면서 UseCase 이벤트의 결과를 직관적으로 분류해서 처리할 수 있다는 점이 마음에 들었고,  
-특히 에러가 발생해도 스트림이 종료되는 문제를 방지하면서 에러에 대한 사용자 응답을 적절히 처리할 수 있어 편리했습니다.  
+특히 에러가 발생해도 스트림이 종료되는 문제를 방지하면서 에러에 대한 사용자 응답을 적절히 처리할 수 있어 편리했습니다.   
 
 <br>
 
@@ -250,10 +250,11 @@ https://github.com/sanghyeok-kim/MyGitHubTracker/assets/57667738/6e3cbccb-06f2-4
 
 ---
 
-### 에러 처리를 위해 catch를 사용할 수 있지 않는가?
+### 다른 방법에 대한 고민
 
-물론 catch 연산자를 사용하여 에러 처리를 할 수 있습니다.  
-catch는 Observable이 에러를 방출하면 대체할 Observable을 제공하여  
+'에러 처리를 위해 catch를 사용해도 되지 않을까?'라는 생각도 해봤습니다.  
+
+catch도 Observable이 에러를 방출하면 대체할 Observable을 제공하여  
 materialize와 마찬가지로 스트림이 종료되지 않게 처리할 수 있습니다.  
 
 그러나 catch와 materialize는 서로 목적이 약간 다르다고 판단했습니다.
