@@ -51,8 +51,8 @@ protocol DataMapper {
     func transform(_ input: Input) -> Output
 }
 ```
-DataMapper는 DTO와 Entity 사이의 변환을 캡슐화하므로, 이 두 타입 사이의 결합도를 느슨하게 만들어줄 수 있습니다.
-
+DataMapper는 DTO와 Entity 사이의 변환을 캡슐화하므로, 이 두 타입 사이의 결합도를 느슨하게 만들어줄 수 있습니다.  
+또한 변환 작업에 대한 책임만을 갖게되는 별도의 타입으로서의 역할을 수행하게 됩니다.
 <br>
 
 ### 문제 상황 - 프로토콜에 연관 타입이 포함되어 컴파일 타임에 타입 추론 불가
